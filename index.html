@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulir Survei Ekonomi Desa</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .error-text {
+            display: none;
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        .has-error input {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+        }
+        .has-error .error-text {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen py-10 px-4 sm:px-6 lg:px-8">
+
+    <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-md overflow-hidden p-6 sm:p-8">
+        
+        <!-- Header / Title -->
+        <div class="border-b pb-4 mb-6">
+            <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded-full uppercase tracking-wide">Survei Ekonomi Desa</span>
+            <h1 class="text-2xl font-bold text-gray-900 mt-2">Formulir Pendataan Usaha Ekonomi</h1>
+            <p class="text-sm text-gray-500 mt-1">Silakan isi rincian tenaga kerja dan keuangan usaha di bawah ini.</p>
+        </div>
+
+        <!-- Quick Template Selector for Testing -->
+        <div class="mb-8 p-4 bg-amber-50 rounded-lg border border-amber-200">
+            <label for="template_kbli" class="block text-sm font-semibold text-amber-800 mb-1">Pilih Contoh Skenario Usaha Kampung (Simulasi Data):</label>
+            <select id="template_kbli" onchange="loadTemplate()" class="w-full px-3 py-2 bg-white border border-amber-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="">-- Pilih Jenis Usaha Kampung --</option>
+                <option value="hortikultura">KBLI 01131 - Hortikultura Bawang Merah</option>
+                <option value="jagung_manis">KBLI 01131 - Hortikultura Jagung Manis</option>
+                <option value="pertanian">KBLI 01112 - Pertanian Padi</option>
+                <option value="peternakan">KBLI 01461 - Peternakan Ayam Kampung</option>
+                <option value="ternak_kambing">KBLI 01442 - Peternakan Kambing</option>
+                <option value="warung">KBLI 47112 - Warung Sembako Kelontong</option>
+                <option value="jajanan_kering">KBLI 47999 - Jajanan Kering Tanpa Produksi (Reseller)</option>
+                <option value="warung_makan">KBLI 56102 - Warung Makan / Nasi</option>
+                <option value="olahan">KBLI 10799 - Industri Olahan Makanan Rumah Tangga</option>
+                <option value="kue_basah">KBLI 10712 - Industri Kue Basah Tradisional</option>
+                <option value="pembuat_risol">KBLI 10712 - Pembuat Risol Rumahan (Produksi)</option>
+                <option value="bengkel">KBLI 45201 - Bengkel Motor / Tambal Ban</option>
+                <option value="es_keliling">KBLI 56304 - Penjual Minuman / Es Keliling</option>
+            </select>
+        </div>
+
+        <form id="surveiForm" onsubmit="handleSubmit(event)">
+
+            <!-- Bagian 24: Pekerja -->
+            <fieldset class="mb-8 p-6 bg-blue-50/30 rounded-lg border border-blue-100">
+                <legend class="text-lg font-semibold text-blue-800 px-2">24. Pekerja</legend>
+                
+                <div class="space-y-4 mt-2">
+                    <div>
+                        <label for="pekerja_laki" class="block text-sm font-medium text-gray-700">24. a1. Pekerja laki-laki <span class="text-red-500">*</span></label>
+                        <input type="number" id="pekerja_laki" name="pekerja_laki" min="0" value="3"
+                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                            oninput="calculateTotalPekerjaGender()">
+                    </div>
+
+                    <div>
+                        <label for="pekerja_perempuan" class="block text-sm font-medium text-gray-700">24. b1. Pekerja perempuan <span class="text-red-500">*</span></label>
+                        <input type="number" id="pekerja_perempuan" name="pekerja_perempuan" min="0" value="4"
+                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                            oninput="calculateTotalPekerjaGender()">
+                    </div>
+
+                    <div>
+                        <label for="total_pekerja_gender" class="block text-sm font-medium text-gray-700">24. c1. Total pekerja (a1+b1)</label>
+                        <input type="text" id="total_pekerja_gender" readonly value="7"
+                            class="mt-1 block w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md shadow-sm font-bold sm:text-sm text-gray-800">
+                    </div>
+
+                    <hr class="my-4 border-blue-200">
+
+                    <div>
+                        <label for="pekerja_dibayar" class="block text-sm font-medium text-gray-700">24. a2. Pekerja dibayar <span class="text-red-500">*</span></label>
+                        <input type="number" id="pekerja_dibayar" name="pekerja_dibayar" min="0" value="5"
+                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                            oninput="calculateTotalPekerjaBayar(); validateUpah()">
+                    </div>
+
+                    <div>
+                        <label for="pekerja_tak_dibayar" class="block text-sm font-medium text-gray-700">24. b2. Pekerja tidak dibayar <span class="text-red-500">*</span></label>
+                        <input type="number" id="pekerja_tak_dibayar" name="pekerja_tak_dibayar" min="0" value="2"
+                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                            oninput="calculateTotalPekerjaBayar()">
+                    </div>
+
+                    <div>
+                        <label for="total_pekerja_bayar" class="block text-sm font-medium text-gray-700">24. c2. Total pekerja (a2+b2)</label>
+                        <input type="text" id="total_pekerja_bayar" readonly value="7"
+                            class="mt-1 block w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md shadow-sm font-bold sm:text-sm text-gray-800">
+                        <p id="error_pekerja_match" class="error-text">Total pekerja berdasarkan gender (24.c1) harus sama dengan total pekerja berdasarkan status pembayaran (24.c2)!</p>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- Bagian 25: Tahun Operasi -->
+            <fieldset class="mb-8 p-6 bg-green-50/30 rounded-lg border border-green-100">
+                <legend class="text-lg font-semibold text-green-800 px-2">25. Tahun Beroperasi Komersial</legend>
+                <div class="mt-2">
+                    <label for="tahun_operasi" class="block text-sm font-medium text-gray-700">
+                        Tahun berapa usaha/perusahaan ini mulai beroperasi secara komersial?<br>
+                        <span class="text-xs text-gray-500">Tahun beroperasi komersial terdiri dari 4 angka. Contoh: 1990; 2025; dsb.</span>
+<span class="text-red-500">*</span>
+                    </label>
+                    <input type="number" id="tahun_operasi" name="tahun_operasi" min="1900" max="2026" value="2024"
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                        oninput="checkTahunOperasi()">
+                    <p id="info_tahun" class="text-xs text-blue-600 mt-2 font-medium"></p>
+                </div>
+            </fieldset>
+
+            <!-- Bagian Keuangan (Hanya tampil jika sebelum 2026) -->
+            <div id="section_keuangan">
+                
+                <div class="mb-4 p-3 bg-gray-50 rounded text-xs text-gray-600 italic border border-gray-200">
+                    PENGELUARAN, PENDAPATAN, DAN ASET TAHUN 2025<br>
+                    [Rincian 26-29 hanya ditanyakan jika usaha/perusahaan beroperasi secara komersial SEBELUM tahun 2026]
+                </div>
+
+                <!-- Bagian 26: Pengeluaran -->
+                <fieldset class="mb-8 p-6 bg-red-50/30 rounded-lg border border-red-100">
+                    <legend class="text-lg font-semibold text-red-700 px-2">26. Rincian Pengeluaran Tahun 2025 (Rupiah)</legend>
+                    
+                    <div class="space-y-4 mt-2">
+                        <div id="upah_container">
+                            <label for="pengeluaran_upah" class="block text-sm font-medium text-gray-700">26. a. Total upah dan gaji, serta jaminan sosial pegawai <span class="text-red-500">*</span></label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">Rp</span>
+                                <input type="text" inputmode="numeric" id="pengeluaran_upah" name="pengeluaran_upah" value="12.000.000"
+                                    class="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-r-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm border-gray-300 border finance-input pengeluaran-input"
+                                    oninput="formatCurrencyInput(this); calculateTotalPengeluaran(); validateUpah()">
+                            </div>
+                            <p class="error-text">Nilai R26a / R24a2 wajib > Rp 50.000 jika R24a2 (pekerja dibayar) > 0</p>
+                            <p id="upah_info" class="text-xs text-gray-500 mt-1"></p>
+                        </div>
+
+                        <div>
+                            <label for="pengeluaran_produksi" class="block text-sm font-medium text-gray-700">26. b. Biaya produksi <span class="text-red-500">*</span></label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">Rp</span>
+                                <input type="text" inputmode="numeric" id="pengeluaran_produksi" name="pengeluaran_produksi" value="20.000.000"
+                                    class="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-r-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm border-gray-300 border finance-input pengeluaran-input"
+                                    oninput="formatCurrencyInput(this); calculateTotalPengeluaran()">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="pengeluaran_pembelian" class="block text-sm font-medium text-gray-700">26. c. Biaya pembelian barang yang terjual <span class="text-red-500">*</span></label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+<span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">Rp</span>
+                                <input type="text" inputmode="numeric" id="pengeluaran_pembelian" name="pengeluaran_pembelian" value="0"
+                                    class="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-r-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm border-gray-300 border finance-input pengeluaran-input"
+                                    oninput="formatCurrencyInput(this); calculateTotalPengeluaran()">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="pengeluaran_operasional" class="block text-sm font-medium text-gray-700">26. d. Biaya operasional (air, listrik, gas, internet, pulsa, pemeliharaan, biaya angkutan, dll.) <span class="text-red-500">*</span></label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">Rp</span>
+                                <input type="text" inputmode="numeric" id="pengeluaran_operasional" name="pengeluaran_operasional" value="3.500.000"
+                                    class="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-r-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm border-gray-300 border finance-input pengeluaran-input"
+                                    oninput="formatCurrencyInput(this); calculateTotalPengeluaran()">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="pengeluaran_nonoperasional" class="block text-sm font-medium text-gray-700">26. e. Biaya non-operasional <span class="text-red-500">*</span></label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">Rp</span>
+                                <input type="text" inputmode="numeric" id="pengeluaran_nonoperasional" name="pengeluaran_nonoperasional" value="500.000"
+                                    class="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-r-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm border-gray-300 border finance-input pengeluaran-input"
+                                    oninput="formatCurrencyInput(this); calculateTotalPengeluaran()">
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-red-200">
+                            <label for="total_pengeluaran" class="block text-base font-bold text-gray-900">26. f. Total pengeluaran (a+b+c+d+e)</label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-200 font-bold text-gray-700 sm:text-base">Rp</span>
+                                <input type="text" id="total_pengeluaran" name="total_pengeluaran" readonly value="36.000.000"
+                                    class="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-r-md bg-gray-100 font-bold text-lg sm:text-base border-gray-300 border">
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <!-- Bagian 27: Pendapatan -->
+                <fieldset class="mb-8 p-6 bg-emerald-50/30 rounded-lg border border-emerald-100">
+                    <legend class="text-lg font-semibold text-emerald-800 px-2">27. Rincian Nilai produksi/pendapatan/penjualan Tahun 2025 (Rupiah)</legend>
+<div class="space-y-4 mt-2">
+                        <div>
+                            <label for="pendapatan_utama" class="block text-sm font-medium text-gray-700">27. a. Nilai produksi/pendapatan/penjualan barang dan jasa <span class="text-red-500">*</span></label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">Rp</span>
+                                <input type="text" inputmode="numeric" id="pendapatan_utama" name="pendapatan_utama" value="60.000.000"
+                                    class="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-r-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm border-gray-300 border finance-input pendapatan-input"
+                                    oninput="formatCurrencyInput(this); calculateTotalPendapatan()">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="pendapatan_lainnya" class="block text-sm font-medium text-gray-700">27. b. Pendapatan lainnya yang dihasilkan perusahaan <span class="text-red-500">*</span></label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">Rp</span>
+                                <input type="text" inputmode="numeric" id="pendapatan_lainnya" name="pendapatan_lainnya" value="0"
+                                    class="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-r-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm border-gray-300 border finance-input pendapatan-input"
+                                    oninput="formatCurrencyInput(this); calculateTotalPendapatan()">
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-emerald-200">
+                            <label for="total_pendapatan" class="block text-base font-bold text-gray-900">27. c. Total nilai produksi/pendapatan/penjualan (a+b)</label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-200 font-bold text-gray-700 sm:text-base">Rp</span>
+                                <input type="text" id="total_pendapatan" name="total_pendapatan" readonly value="60.000.000"
+                                    class="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-r-md bg-gray-100 font-bold text-lg sm:text-base border-gray-300 border">
+                            </div>
+                            <p class="text-xs text-emerald-700 mt-1 font-semibold" id="info_profit">Estimasi Profit Bersih Usaha (Pendapatan - Pengeluaran): Rp 24.000.000 / tahun (~Rp 2.000.000 / bulan)</p>
+                        </div>
+
+                        <div>
+                            <label for="persentase_online" class="block text-sm font-medium text-gray-700">27. d. Berapa persentase pendapatan yang dilakukan secara online dari berbagai bidang usaha</label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <input type="number" id="persentase_online" name="persentase_online" min="0" max="100" value="0"
+                                    class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                                <span class="inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+<!-- Bagian 28: Aset dan Luas Tanah -->
+                <fieldset class="mb-8 p-6 bg-purple-50/30 rounded-lg border border-purple-100">
+                    <legend class="text-lg font-semibold text-purple-800 px-2">28. Aset dan Luas Tanah (Per 31 Desember 2025)</legend>
+                    
+                    <div class="space-y-4 mt-2">
+                        <div>
+                            <label for="aset_tanah" class="block text-sm font-medium text-gray-700">28. a. Nilai aset tanah dan bangunan pada 31 Desember 2025 <span class="text-red-500">*</span></label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">Rp</span>
+                                <input type="text" inputmode="numeric" id="aset_tanah" name="aset_tanah" value="30.000.000"
+                                    class="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-r-md focus:ring-purple-500 focus:border-purple-500 sm:text-sm border-gray-300 border finance-input"
+                                    oninput="formatCurrencyInput(this); calculateTotalAset()">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="aset_lainnya" class="block text-sm font-medium text-gray-700">28. b. Nilai aset selain tanah dan bangunan pada 31 Desember 2025 <span class="text-red-500">*</span></label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">Rp</span>
+                                <input type="text" inputmode="numeric" id="aset_lainnya" name="aset_lainnya" value="0"
+                                    class="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-r-md focus:ring-purple-500 focus:border-purple-500 sm:text-sm border-gray-300 border finance-input"
+                                    oninput="formatCurrencyInput(this); calculateTotalAset()">
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-purple-200">
+                            <label for="total_aset" class="block text-base font-bold text-gray-900">28. c. Nilai total aset pada 31 Desember 2025 (a+b)</label>
+                            <div class="mt-1 flex rounded-md shadow-sm">
+                                <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-200 font-bold text-gray-700 sm:text-base">Rp</span>
+                                <input type="text" id="total_aset" name="total_aset" readonly value="30.000.000"
+                                    class="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-r-md bg-gray-100 font-bold text-lg sm:text-base border-gray-300 border">
+                            </div>
+                        </div>
+
+                        <div class="pt-4">
+                            <label for="luas_tanah" class="block text-sm font-medium text-gray-700">28. d. Berapa luas tanah yang dikuasai dan digunakan untuk kegiatan usaha pada 31 Desember 2025 ? (m2) <span class="text-red-500">*</span></label>
+                            <div class="mt-1 flex rounded-md shadow-sm w-1/2">
+                                <input type="number" id="luas_tanah" name="luas_tanah" min="0" value="1750"
+                                    class="block w-full px-3 py-2 border border-gray-300 rounded-l-md shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm">
+                                <span class="inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">m²</span>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+
+            </div>
+<!-- Submit Button -->
+            <div class="pt-4">
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-md shadow transition duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                    Simpan dan Kirim Formulir
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <script>
+        // Skenario data contoh kampung berdasarkan KBLI (Target profit bersih = Rp 24 Juta/tahun atau Rp 2 Juta/bulan)
+        const templates = {
+            hortikultura: {
+                pekerja_laki: 3, pekerja_perempuan: 3, pekerja_dibayar: 4, pekerja_tak_dibayar: 2,
+                tahun_operasi: 2017,
+                upah: 12000000, produksi: 20000000, pembelian: 0, operasional: 3500000, nonoperasional: 500000,
+                pendapatan_utama: 60000000, pendapatan_lainnya: 0, online: 0,
+                aset_tanah: 30000000, aset_lainnya: 5000000, luas_tanah: 1750
+            },
+            jagung_manis: {
+                pekerja_laki: 3, pekerja_perempuan: 2, pekerja_dibayar: 3, pekerja_tak_dibayar: 2,
+                tahun_operasi: 2020,
+                upah: 10000000, produksi: 19000000, pembelian: 0, operasional: 4500000, nonoperasional: 500000,
+                pendapatan_utama: 58000000, pendapatan_lainnya: 0, online: 10,
+                aset_tanah: 25000000, aset_lainnya: 3000000, luas_tanah: 1500
+            },
+            pertanian: {
+                pekerja_laki: 3, pekerja_perempuan: 2, pekerja_dibayar: 3, pekerja_tak_dibayar: 2,
+                tahun_operasi: 2010,
+                upah: 15000000, produksi: 20000000, pembelian: 0, operasional: 2000000, nonoperasional: 0,
+                pendapatan_utama: 61000000, pendapatan_lainnya: 0, online: 0,
+                aset_tanah: 50000000, aset_lainnya: 4000000, luas_tanah: 2500
+            },
+            peternakan: {
+                pekerja_laki: 2, pekerja_perempuan: 0, pekerja_dibayar: 2, pekerja_tak_dibayar: 0,
+                tahun_operasi: 2018,
+                upah: 36000000, produksi: 155000000, pembelian: 0, operasional: 9000000, nonoperasional: 1000000,
+                pendapatan_utama: 220000000, pendapatan_lainnya: 5000000, online: 0,
+                aset_tanah: 40000000, aset_lainnya: 25000000, luas_tanah: 500
+            },
+            ternak_kambing: {
+                pekerja_laki: 1, pekerja_perempuan: 1, pekerja_dibayar: 0, pekerja_tak_dibayar: 2,
+                tahun_operasi: 2019,
+                upah: 0, produksi: 15000000, pembelian: 0, operasional: 3000000, nonoperasional: 1000000,
+                pendapatan_utama: 40000000, pendapatan_lainnya: 3000000, online: 10,
+                aset_tanah: 40000000, aset_lainnya: 35000000, luas_tanah: 500
+            },
+            warung: {
+                pekerja_laki: 1, pekerja_perempuan: 1, pekerja_dibayar: 0, pekerja_tak_dibayar: 2,
+                tahun_operasi: 2015,
+                upah: 0, produksi: 0, pembelian: 80000000, operasional: 6000000, nonoperasional: 0,
+                pendapatan_utama: 110000000, pendapatan_lainnya: 0, online: 5,
+                aset_tanah: 60000000, aset_lainnya: 8000000, luas_tanah: 30
+            },
+            jajanan_kering: {
+                pekerja_laki: 0, pekerja_perempuan: 2, pekerja_dibayar: 0, pekerja_tak_dibayar: 2,
+                tahun_operasi: 2022,
+                upah: 0, produksi: 0, pembelian: 40000000, operasional: 2000000, nonoperasional: 0,
+                pendapatan_utama: 66000000, pendapatan_lainnya: 0, online: 25,
+                aset_tanah: 20000000, aset_lainnya: 2000000, luas_tanah: 15
+            },
+            warung_makan: {
+                pekerja_laki: 1, pekerja_perempuan: 2, pekerja_dibayar: 1, pekerja_tak_dibayar: 2,
+tahun_operasi: 2019,
+                upah: 14000000, produksi: 45000000, pembelian: 0, operasional: 6500000, nonoperasional: 500000,
+                pendapatan_utama: 90000000, pendapatan_lainnya: 0, online: 15,
+                aset_tanah: 45000000, aset_lainnya: 12000000, luas_tanah: 40
+            },
+            olahan: {
+                pekerja_laki: 1, pekerja_perempuan: 3, pekerja_dibayar: 3, pekerja_tak_dibayar: 1,
+                tahun_operasi: 2021,
+                upah: 18000000, produksi: 40000000, pembelian: 0, operasional: 5500000, nonoperasional: 500000,
+                pendapatan_utama: 88000000, pendapatan_lainnya: 0, online: 30,
+                aset_tanah: 35000000, aset_lainnya: 5000000, luas_tanah: 25
+            },
+            kue_basah: {
+                pekerja_laki: 1, pekerja_perempuan: 3, pekerja_dibayar: 2, pekerja_tak_dibayar: 2,
+                tahun_operasi: 2021,
+                upah: 12000000, produksi: 32000000, pembelian: 0, operasional: 3500000, nonoperasional: 500000,
+                pendapatan_utama: 72000000, pendapatan_lainnya: 0, online: 20,
+                aset_tanah: 30000000, aset_lainnya: 4500000, luas_tanah: 20
+            },
+            pembuat_risol: {
+                pekerja_laki: 1, pekerja_perempuan: 2, pekerja_dibayar: 1, pekerja_tak_dibayar: 2,
+                tahun_operasi: 2020,
+                upah: 12000000, produksi: 34000000, pembelian: 0, operasional: 4500000, nonoperasional: 500000,
+                pendapatan_utama: 75000000, pendapatan_lainnya: 0, online: 30,
+                aset_tanah: 25000000, aset_lainnya: 3000000, luas_tanah: 15
+            },
+            bengkel: {
+                pekerja_laki: 2, pekerja_perempuan: 0, pekerja_dibayar: 1, pekerja_tak_dibayar: 1,
+                tahun_operasi: 2019,
+                upah: 18000000, produksi: 40000000, pembelian: 0, operasional: 3000000, nonoperasional: 0,
+                pendapatan_utama: 83000000, pendapatan_lainnya: 2000000, online: 0,
+                aset_tanah: 40000000, aset_lainnya: 15000000, luas_tanah: 35
+            },
+            es_keliling: {
+                pekerja_laki: 1, pekerja_perempuan: 1, pekerja_dibayar: 0, pekerja_tak_dibayar: 2,
+                tahun_operasi: 2022,
+                upah: 0, produksi: 16000000, pembelian: 0, operasional: 2000000, nonoperasional: 0,
+                pendapatan_utama: 42000000, pendapatan_lainnya: 0, online: 0,
+                aset_tanah: 0, aset_lainnya: 2500000, luas_tanah: 0
+            }
+        };
+
+        function loadTemplate() {
+            const val = document.getElementById('template_kbli').value;
+            if (!val || !templates[val]) return;
+
+            const data = templates[val];
+
+            document.getElementById('pekerja_laki').value = data.pekerja_laki;
+            document.getElementById('pekerja_perempuan').value = data.pekerja_perempuan;
+            document.getElementById('pekerja_dibayar').value = data.pekerja_dibayar;
+            document.getElementById('pekerja_tak_dibayar').value = data.pekerja_tak_dibayar;
+            
+            document.getElementById('tahun_operasi').value = data.tahun_operasi;
+            
+            document.getElementById('pengeluaran_upah').value = formatNumber(data.upah);
+            document.getElementById('pengeluaran_produksi').value = formatNumber(data.produksi);
+            document.getElementById('pengeluaran_pembelian').value = formatNumber(data.pembelian);
+            document.getElementById('pengeluaran_operasional').value = formatNumber(data.operasional);
+            document.getElementById('pengeluaran_nonoperasional').value = formatNumber(data.nonoperasional);
+            
+            document.getElementById('pendapatan_utama').value = formatNumber(data.pendapatan_utama);
+            document.getElementById('pendapatan_lainnya').value = formatNumber(data.pendapatan_lainnya);
+            
+            document.getElementById('persentase_online').value = data.online;
+// Load data aset dan luas tanah
+            document.getElementById('aset_tanah').value = formatNumber(data.aset_tanah);
+            document.getElementById('aset_lainnya').value = formatNumber(data.aset_lainnya);
+            document.getElementById('luas_tanah').value = data.luas_tanah;
+
+            calculateTotalPekerjaGender();
+            calculateTotalPekerjaBayar();
+            checkTahunOperasi();
+            calculateTotalPengeluaran();
+            calculateTotalPendapatan();
+            calculateTotalAset();
+            validateUpah();
+        }
+
+        // Format angka dengan pemisah ribuan titik (.)
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        function parseCurrency(str) {
+            if (!str) return 0;
+            return parseInt(str.toString().replace(/\./g, '')) || 0;
+        }
+
+        function formatCurrencyInput(input) {
+            let value = input.value.replace(/[^0-9]/g, '');
+            if (value) {
+                value = parseInt(value, 10);
+                input.value = formatNumber(value);
+            } else {
+                input.value = '0';
+            }
+        }
+
+        function calculateTotalPekerjaGender() {
+            const l = parseInt(document.getElementById('pekerja_laki').value) || 0;
+            const p = parseInt(document.getElementById('pekerja_perempuan').value) || 0;
+            document.getElementById('total_pekerja_gender').value = l + p;
+            validatePekerjaMatch();
+        }
+
+        function calculateTotalPekerjaBayar() {
+            const dibayar = parseInt(document.getElementById('pekerja_dibayar').value) || 0;
+            const takDibayar = parseInt(document.getElementById('pekerja_tak_dibayar').value) || 0;
+            document.getElementById('total_pekerja_bayar').value = dibayar + takDibayar;
+            validatePekerjaMatch();
+        }
+
+        function validatePekerjaMatch() {
+            const totalGender = parseInt(document.getElementById('total_pekerja_gender').value) || 0;
+            const totalBayar = parseInt(document.getElementById('total_pekerja_bayar').value) || 0;
+            const errorElement = document.getElementById('error_pekerja_match');
+            const fieldContainer = document.getElementById('total_pekerja_bayar').parentElement;
+
+            if (totalGender !== totalBayar) {
+                errorElement.style.display = 'block';
+                fieldContainer.classList.add('has-error');
+                return false;
+            } else {
+                errorElement.style.display = 'none';
+                fieldContainer.classList.remove('has-error');
+                return true;
+            }
+        }
+
+        function checkTahunOperasi() {
+            const tahun = parseInt(document.getElementById('tahun_operasi').value) || 0;
+            const sectionKeuangan = document.getElementById('section_keuangan');
+            const infoTahun = document.getElementById('info_tahun');
+
+            if (tahun >= 2026) {
+                sectionKeuangan.style.display = 'none';
+                infoTahun.textContent = "Usaha beroperasi tahun 2026 atau setelahnya. Rincian 26-29 dilewati.";
+            } else {
+                sectionKeuangan.style.display = 'block';
+                infoTahun.textContent = "Usaha beroperasi sebelum tahun 2026. Rincian pengeluaran & pendapatan wajib diisi.";
+            }
+        }
+
+        function calculateTotalPengeluaran() {
+            const upah = parseCurrency(document.getElementById('pengeluaran_upah').value);
+            const produksi = parseCurrency(document.getElementById('pengeluaran_produksi').value);
+            const pembelian = parseCurrency(document.getElementById('pengeluaran_pembelian').value);
+            const operasional = parseCurrency(document.getElementById('pengeluaran_operasional').value);
+            const nonoperasional = parseCurrency(document.getElementById('pengeluaran_nonoperasional').value);
+const total = upah + produksi + pembelian + operasional + nonoperasional;
+            document.getElementById('total_pengeluaran').value = formatNumber(total);
+            calculateProfit();
+        }
+
+        function calculateTotalPendapatan() {
+            const utama = parseCurrency(document.getElementById('pendapatan_utama').value);
+            const lainnya = parseCurrency(document.getElementById('pendapatan_lainnya').value);
+
+            const total = utama + lainnya;
+            document.getElementById('total_pendapatan').value = formatNumber(total);
+            calculateProfit();
+        }
+
+        function calculateProfit() {
+            const totalPendapatan = parseCurrency(document.getElementById('total_pendapatan').value);
+            const totalPengeluaran = parseCurrency(document.get_elementById('total_pengeluaran').value);
+            const profit = totalPendapatan - totalPengeluaran;
+            const profitBulan = Math.round(profit / 12);
+
+            const infoProfit = document.getElementById('info_profit');
+            infoProfit.textContent = `Estimasi Profit Bersih Usaha (Pendapatan - Pengeluaran): Rp ${formatNumber(profit)} / tahun (~Rp ${formatNumber(profitBulan)} / bulan)`;
+        }
+
+        function calculateTotalAset() {
+            const tanah = parseCurrency(document.getElementById('aset_tanah').value);
+            const lainnya = parseCurrency(document.getElementById('aset_lainnya').value);
+
+            const total = tanah + lainnya;
+            document.getElementById('total_aset').value = formatNumber(total);
+        }
+
+        function validateUpah() {
+            const pekerjaDibayar = parseInt(document.getElementById('pekerja_dibayar').value) || 0;
+            const totalUpah = parseCurrency(document.getElementById('pengeluaran_upah').value);
+            const container = document.getElementById('upah_container');
+            const info = document.getElementById('upah_info');
+
+            if (pekerjaDibayar > 0) {
+                const rataRata = totalUpah / pekerjaDibayar;
+                info.textContent = `Rata-rata upah per pekerja dibayar: Rp ${formatNumber(Math.round(rataRata))} / tahun`;
+                
+                if (rataRata <= 50000) {
+                    container.classList.add('has-error');
+                    return false;
+                } else {
+                    container.classList.remove('has-error');
+                    return true;
+                }
+            } else {
+                container.classList.remove('has-error');
+                info.textContent = "Tidak ada pekerja dibayar (Pekerja dibayar = 0).";
+                return true;
+            }
+        }
+
+        function handleSubmit(event) {
+            event.preventDefault();
+            
+            const isPekerjaValid = validatePekerjaMatch();
+            const tahun = parseInt(document.getElementById('tahun_operasi').value) || 0;
+            let isUpahValid = true;
+
+            if (tahun < 2026) {
+                isUpahValid = validateUpah();
+            }
+
+            if (!isPekerjaValid) {
+                alert("Mohon perbaiki kesalahan pada jumlah total pekerja!");
+                return;
+            }
+
+            if (tahun < 2026 && !isUpahValid) {
+                alert("Nilai rata-rata upah per pekerja dibayar wajib > Rp 50.000!");
+                return;
+            }
+
+            alert("Formulir berhasil divalidasi dan siap disimpan!");
+        }
+
+        // Inisialisasi awal saat load
+        window.onload = function() {
+            checkTahunOperasi();
+            calculateTotalPengeluaran();
+            calculateTotalPendapatan();
+            calculateTotalAset();
+            validateUpah();
+        };
+    </script>
+</body>
+</html>
